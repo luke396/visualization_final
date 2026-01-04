@@ -1,0 +1,238 @@
+\documentclass{article}
+\usepackage{course_project} % load the package
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{graphicx}       % include images
+
+\title{Exploring Global Happiness: What Makes People Happy Around the World?}
+\author{
+    Zhengbo Wang\\
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ===== Abstract =====
+\begin{abstract}
+This project uses visualization techniques to explore the World Happiness Report dataset (2005--2020) and uncover the story of what drives global well-being. Through carefully designed choropleth maps, scatter plots with continent-specific regressions, violin plots with overlaid distributions, and multi-dimensional comparative analyses, we reveal that happiness is strongly influenced by economic development but with diminishing returns, that social support matters as much as GDP, and that regional disparities persist despite globalization. Our analysis demonstrates how thoughtful visualization design can effectively communicate complex patterns about 166 countries over 16 years, providing meaningful insights into the determinants of human happiness. The complete visualization narrative, figures, and code are available at \url{https://github.com/luke396/visualization_final}.
+\end{abstract}
+
+% ===== Introduction =====
+\section{Introduction}
+
+The World Happiness Report offers a rich opportunity to explore the determinants of well-being through the lens of data visualization. While happiness has been studied from various perspectives, we believe there is an important story to tell about the interplay between economic development, social factors, and regional context that can be effectively revealed using carefully designed visualization techniques.
+
+Our project applies core visualization principles to answer four key questions about the data. First, we examine the global distribution of happiness and how it has evolved over time. Second, we investigate whether money truly buys happiness and whether there are diminishing returns. Third, we identify which factors beyond GDP influence well-being. Finally, we compare how different regions of the world fare in their pursuit of happiness. By selecting and designing visualizations that follow best practices in color choice, layout, and encoding, we create a compelling narrative that makes the data accessible and insightful.
+
+This analysis is particularly timely as policymakers worldwide increasingly recognize that GDP alone is insufficient to measure societal progress. Understanding the multifaceted nature of happiness through data visualization can inform better policy decisions and help societies prioritize what truly matters for human flourishing.
+
+% ===== Data Description =====
+\section{Data Description and Processing}
+
+We worked with the World Happiness Report dataset (Kaggle 2021 release), which contains 1,949 records with 14 attributes including life ladder score (happiness), log GDP per capita, social support, healthy life expectancy, freedom to make life choices, generosity, and corruption perception \cite{worldhappinessdata}. The data spans 166 countries from 2005 to 2020.
+
+The data required several preprocessing steps to prepare it for visualization. We began by removing records with missing values in the core happiness metric (life ladder) while retaining other missing values for flexible analysis. We then created derived variables including continent classification based on UN M49 regions \cite{unm49}, GDP income categories based on log GDP per capita cutoffs that approximate World Bank income groups \cite{worldbankgroups}, and happiness quartile categories. Finally, we computed yearly averages by continent to support temporal trend analysis and prepared cross-sectional snapshots for 2020 to enable geographic comparisons. The final processed dataset maintained 1,949 country-year observations across 166 unique countries, optimized for multi-dimensional visualization.
+
+% ===== Visualization Design =====
+\section{Visualization Design and Rationale}
+
+We employed 14 visualizations across four research questions, each chosen to address specific aspects of our story while maximizing information density and clarity.
+
+\subsection{Method Notes and Accessibility}
+All correlations are Pearson correlations computed on complete cases for each plot. Regression lines use ordinary least squares with approximate 95\% confidence intervals from standard errors, while trend bands use mean $\pm$ 1.96~$\times$~SEM. Kernel density estimates use Gaussian kernels with Seaborn defaults, and marginal effects are computed as first differences across GDP deciles. For accessibility, categorical encodings use a colorblind-safe palette (Okabe--Ito), sequential scales use \texttt{viridis}, and key patterns are reinforced via line style, point outlines, and direct labels.
+
+\subsection{Q1: Global Distribution and Temporal Evolution}
+
+To understand the global landscape of happiness, we used five complementary visualizations that progress from geographic overview to distributional detail and temporal analysis.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q1_world_happiness_map_2020.png}
+    \caption{Choropleth map of 2020 life ladder scores using Natural Earth country boundaries \cite{naturalearth}. The sequential \texttt{viridis} palette (colorblind-safe) encodes low-to-high values; missing data are light gray. Northern Europe and Oceania show highest scores, while Sub-Saharan Africa shows persistently low values.}
+    \label{fig:world_map}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q1_happiness_distribution.png}
+    \caption{Overlaid Gaussian kernel density estimates by continent with rug plots for individual observations (2005--2020). Colors follow a colorblind-safe Okabe--Ito palette; dashed and dotted lines mark the global mean and median. Europe's distribution concentrates at higher values while Africa spreads across lower values.}
+    \label{fig:distribution}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q1_happiness_hist_box.png}
+    \caption{Histogram (30 bins) with a horizontal box plot summarizing the overall life ladder distribution (2005--2020). The box shows median and interquartile range with 1.5$\times$IQR whiskers; mean and median lines are annotated for reference.}
+    \label{fig:hist_box}
+\end{figure}
+
+The choropleth map (Figure~\ref{fig:world_map}) immediately reveals the geographic clustering of happiness, while the overlaid density plot (Figure~\ref{fig:distribution}) allows direct comparison of how different continents' happiness distributions differ in shape, spread, and central tendency. The histogram and box plot (Figure~\ref{fig:hist_box}) summarize the overall skew and outliers in a form that remains readable in grayscale. The rug plots at the bottom show individual country observations, adding granularity to the smooth density curves.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q1_happiness_trends_by_continent.png}
+    \caption{Temporal trends in average happiness by continent (2005--2020). Shaded bands show 95\% confidence intervals computed as mean $\pm$ 1.96~$\times$~SEM; colors use a colorblind-safe palette. Continental rankings remain stable over 16 years, with Europe consistently leading and Africa lagging.}
+    \label{fig:trends}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q1_top_bottom_countries.png}
+    \caption{Dumbbell chart showing happiness change from 2015 to 2020. Hollow circles represent 2015 values, filled circles represent 2020. Blue indicates improvement and orange indicates decline (colorblind-safe); point size scales with log GDP per capita to show economic context.}
+    \label{fig:dumbbell}
+\end{figure}
+
+The trend analysis with confidence bands (Figure~\ref{fig:trends}) reveals that continental rankings have remained stable over 16 years. The dumbbell chart (Figure~\ref{fig:dumbbell}) adds a temporal dimension by showing which specific countries improved or declined most between 2015 and 2020, with point size encoding GDP to reveal economic correlates of happiness changes.
+
+\subsection{Q2: Economic Development and Happiness}
+
+To investigate the money-happiness relationship, we designed three visualizations that progressively reveal the complexity of this relationship.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q2_gdp_vs_happiness.png}
+    \caption{Scatter plot of log GDP per capita versus life ladder score with continent-specific OLS regression lines and approximate 95\% confidence bands. The black dashed line shows the global relationship (R reported in the legend). Colors follow a colorblind-safe palette, and Africa exhibits the steepest slope.}
+    \label{fig:gdp_scatter}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q2_income_groups.png}
+    \caption{Violin plots showing happiness distribution by income categories (log GDP cutoffs approximating World Bank groups) with overlaid jittered points colored by continent. Horizontal reference lines mark quartiles, revealing distribution shape alongside individual country positions.}
+    \label{fig:income_violin}
+\end{figure}
+
+The scatter plot with per-continent regression lines (Figure~\ref{fig:gdp_scatter}) reveals that the relationship between GDP and happiness is not uniform globally. African countries show a steeper relationship, suggesting that economic gains translate more directly to happiness improvements in lower-income regions. The violin plot with overlaid strip points (Figure~\ref{fig:income_violin}) combines distribution visualization with individual data point visibility.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q2_marginal_effect.png}
+    \caption{Marginal effect of GDP on happiness computed as first differences across log-GDP deciles, with an approximate 95\% confidence band. Shaded zones use a colorblind-safe palette to indicate high returns, diminishing returns, and negative returns.}
+    \label{fig:marginal}
+\end{figure}
+
+The marginal effect analysis with annotated zones (Figure~\ref{fig:marginal}) demonstrates diminishing returns quantitatively. The shaded background regions separate high-return, diminishing-return, and negative-return regimes, with text annotations providing the interpretation.
+
+\subsection{Q3: Multi-Factor Analysis}
+
+To identify which factors matter most for happiness, we created three analytical visualizations that reveal the interconnected nature of well-being factors.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../figures/q3_correlation_heatmap.png}
+    \caption{Lower-triangular Pearson correlation matrix of happiness factors with a diverging palette centered at zero and numeric annotations to preserve interpretability in grayscale. GDP, social support, and healthy life expectancy form a highly correlated cluster.}
+    \label{fig:heatmap}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q3_factor_importance.png}
+    \caption{Grouped horizontal bar chart of Pearson correlations between each factor and happiness across continents. Black markers indicate global correlations; bars use a colorblind-safe palette. GDP correlates more strongly with happiness in Africa than in Europe, suggesting shifting drivers with development.}
+    \label{fig:importance}
+\end{figure}
+
+The correlation heatmap (Figure~\ref{fig:heatmap}) uses a lower-triangular design to reduce redundancy while clearly showing the interconnected nature of well-being factors. The grouped bar chart of factor importance by continent (Figure~\ref{fig:importance}) reveals striking regional differences in what drives happiness.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q3_pair_plot.png}
+    \caption{Pairwise relationships between key variables with points colored by continent (colorblind-safe palette). Diagonal panels show kernel density estimates; off-diagonal scatter plots reveal relationship patterns and regional clustering in multi-dimensional space.}
+    \label{fig:pairplot}
+\end{figure}
+
+The pair plot (Figure~\ref{fig:pairplot}) provides a comprehensive view of all pairwise relationships, with continental coloring revealing how different regions cluster in multi-dimensional space.
+
+\subsection{Q4: Regional Comparison}
+
+To compare regions systematically, we used three complementary approaches that integrate multiple variables.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q4_continent_violin.png}
+    \caption{Violin plots showing happiness distribution by continent (ordered by median) using a colorblind-safe palette. Africa shows the widest spread, suggesting heterogeneous development paths, while Europe clusters tightly at high values.}
+    \label{fig:violin}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q4_bubble_chart.png}
+    \caption{Bubble chart for 2020 integrating three dimensions: log GDP per capita (x-axis), social support (y-axis), and happiness (bubble size). Continental colors follow a colorblind-safe palette, with annotations highlighting top performers.}
+    \label{fig:bubble}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{../figures/q4_continent_trends.png}
+    \caption{Continental mean happiness trends over time (2005--2020) using a colorblind-safe palette. Despite year-to-year fluctuations, regional rankings remain remarkably stable, suggesting structural rather than temporary drivers.}
+    \label{fig:continent_trends}
+\end{figure}
+
+The violin plots (Figure~\ref{fig:violin}) reveal full distribution shapes for each continent, while the bubble chart (Figure~\ref{fig:bubble}) integrates three variables simultaneously. The trend analysis (Figure~\ref{fig:continent_trends}) confirms the persistence of regional patterns over 16 years.
+
+% ===== Results and Story =====
+\section{Results and Narrative}
+
+Our sequence of visualizations tells a compelling story about the multifaceted nature of global happiness, progressing from geographic context through economic analysis to regional synthesis.
+
+\subsection{The Global Happiness Landscape}
+
+Our initial visualizations reveal a world divided by happiness. The choropleth map shows a striking north-south gradient, with Scandinavian countries, Australia, and New Zealand forming islands of high well-being while Sub-Saharan Africa and conflict-affected regions in the Middle East and South Asia show persistently low scores. The overlaid density plot confirms that continental distributions are markedly different: Europe's distribution is concentrated between 6 and 7.5, while Africa's spreads from 3 to 6 with a lower peak. The temporal trends show remarkable stability over 16 years, with continental rankings barely changing despite economic fluctuations and global events. This persistence suggests that structural factors rather than temporary conditions drive happiness differences.
+
+\subsection{The Money-Happiness Connection}
+
+Our GDP analysis confirms the intuitive relationship between wealth and well-being, but with important nuances. The scatter plot with continent-specific regressions shows that while the global correlation is strong (R approximately 0.78), the relationship varies significantly by region. African countries show the steepest slope, suggesting that each dollar of additional income translates more directly to happiness when starting from lower baselines. European countries, by contrast, show a flatter relationship, indicating that additional wealth provides diminishing psychological returns. The marginal effect analysis quantifies this pattern: in the high-return zone below log GDP of 8, a 10\% income increase produces substantial happiness gains, while in the diminishing/negative-return zone above log GDP of 10, the same increase yields minimal or even negative effects. This finding has profound policy implications, suggesting that developing nations should prioritize economic growth while wealthy nations should focus on other determinants of well-being.
+
+\subsection{Beyond GDP: What Really Matters}
+
+The factor analysis reveals that social support and healthy life expectancy rival GDP in their correlation with happiness. The grouped bar chart shows striking regional variation: in Africa, GDP correlation dominates other factors, while in Europe, social support shows comparable importance. This suggests that as countries develop economically, the marginal importance of wealth decreases while social factors become more salient. Interestingly, generosity shows weak correlation globally but varies substantially by continent, suggesting cultural differences in how charitable behavior relates to well-being. Corruption perception shows consistent negative correlation across all regions, indicating that institutional quality matters universally for happiness.
+
+\subsection{Regional Patterns and Outliers}
+
+The regional analysis reveals not just average differences but distributional patterns that suggest distinct development trajectories. Europe shows tight clustering at the high end, with most countries achieving similar happiness levels despite economic variation. Africa shows the widest spread, with some countries like Mauritius scoring above the global mean while others fall far below, suggesting that within-continent development strategies can yield significant improvements. The bubble chart identifies interesting outliers: some Latin American countries achieve high happiness despite modest GDP, suggesting that cultural factors and social cohesion can compensate for lower wealth. These outliers merit further study as potential models for development strategies that prioritize well-being alongside economic growth.
+
+% ===== Discussion =====
+\section{Discussion}
+
+\subsection{Effectiveness of Visualization Techniques}
+
+Our project demonstrates that thoughtfully designed visualizations can reveal complex patterns in socioeconomic data. The most effective techniques combined multiple encoding channels: the bubble chart used position, size, and color simultaneously, while the violin-strip combination overlaid distribution shapes with individual data points. The continent-specific regression lines proved particularly illuminating by revealing heterogeneity that a single global trend line would have obscured. These compound visualizations required more design effort but delivered substantially richer insights.
+
+\subsection{Limitations and Challenges}
+
+Several challenges emerged during this analysis. Country name matching between the happiness dataset and geographic boundaries required careful handling of variations like ``United States'' versus ``United States of America.'' Missing data for certain country-years limited some temporal analyses. Showing relationships among nine or more variables simultaneously required multiple complementary visualizations rather than a single complex chart, which risked fragmenting the narrative. Perhaps most importantly, our visualizations show correlations rather than causation; high-GDP countries may be happier for reasons other than wealth itself, and our analysis cannot disentangle these mechanisms.
+
+\subsection{Insights for Visualization Practice}
+
+Beyond the specific findings about global happiness, this project reinforced several visualization principles. Choosing the right chart type for each question proved essential: violin plots revealed distribution shapes that box plots would have hidden, while dumbbell charts highlighted temporal changes more effectively than simple bar charts. Small design choices like colorblind-safe palettes, clear axis labels, and informative titles significantly impacted interpretability. The progression from simple geographic overview to complex multi-factor analysis created a narrative arc that helped viewers build understanding incrementally.
+
+% ===== Conclusion =====
+\section{Conclusion}
+
+Through the systematic application of visualization techniques, we have uncovered and communicated a meaningful story within the World Happiness Report dataset. Our analysis reveals that happiness is geographically clustered with persistent continental disparities over 16 years, that economic development strongly predicts happiness but with diminishing marginal returns, that social support and healthy life expectancy are equally important as GDP for explaining happiness variance, and that regional differences reflect not just wealth but institutional quality, social cohesion, and cultural factors.
+
+These findings demonstrate how carefully designed visualizations can transform raw data into compelling insights. For policymakers, our analysis suggests that beyond a certain income threshold, investments in social support and healthcare may yield greater happiness returns than further economic growth. The visualization techniques employed here---overlaid distributions, multi-regression scatter plots, and grouped comparisons---provide a template for similar analyses of complex socioeconomic phenomena.
+
+% ===== Supplementary Materials =====
+\section*{Supplementary Materials}
+\begin{itemize}
+    \item \textbf{Interactive Dashboard}: N/A
+    \item \textbf{Code Repository}: \url{https://github.com/luke396/visualization_final}
+    \item \textbf{Data Source}: \url{https://www.kaggle.com/datasets/ajaypalsinghlo/world-happiness-report-2021}
+    \item \textbf{Video Walkthrough}: N/A
+\end{itemize}
+
+% ===== References =====
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
